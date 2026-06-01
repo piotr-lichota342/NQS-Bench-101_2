@@ -41,7 +41,7 @@ def train(dataloader, model, loss_fn, optimizer):
             loss, current = loss.item(), (batch + 1) * len(X)
             print(f"Training loss: {loss:>7f}  [{current:>5d}/{size:>5d}]")
     
-    target_points, pred_points = torch.cat(target_points).flatten().numpy(), torch.cat(pred_points).detach().numpy()
+    target_points, pred_points = torch.cat(target_points).flatten().cpu().numpy(), torch.cat(pred_points).detach().cpu().numpy()
     losses = [loss.item() for loss in losses]
     #print(f"Train losses: {losses}")
     

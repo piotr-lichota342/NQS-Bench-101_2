@@ -5,12 +5,12 @@ from datetime import datetime
 import itertools
 from tqdm import tqdm
 
-epoch_range = [300,500]
+epoch_range = [50]
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
 
-regimes_combinations = ["0100"]
+regimes_combinations = ["1111"]
 hidden_layers_range = range(0,1)
 act_functions_range = range(0,1)
 
@@ -29,7 +29,7 @@ for regim_comb in regimes_combinations:
     print(f"Current regime: {regim_comb}")
     env = os.environ.copy()
     env["trained_regimes"] = regim_comb
-    env["timestamp"] = timestamp
+    env["TIMESTAMP"] = timestamp
     
     for n_epoch in epoch_range:
         print(f"Number of epochs: {n_epoch}")
@@ -44,7 +44,7 @@ for regim_comb in regimes_combinations:
                 env["ACT_FUNCTION"] = str(act_fn)
                 
                 subprocess.run(
-                    ['python', 'NQS-Bench-101/code/generating_all_architectures.py'],
+                    ['python', 'code/generating_all_architectures.py'],
                     env=env
                 )
 
