@@ -6,7 +6,7 @@ from dataset_loading import train_dataloader_h0_5, train_dataloader_h1_0, train_
 from dataset_loading import test_dataloader_h0_5, test_dataloader_h1_0, test_dataloader_h2_0, test_dataloader_h1_0e6
 from dataset_loading import valid_dataloader_h0_5, valid_dataloader_h1_0, valid_dataloader_h2_0, valid_dataloader_h1_0e6
 from math import e
-from main import valid_losses_h1_0e6, valid_losses_h0_5, valid_losses_h1_0, valid_losses_h2_0
+from main import valid_losses_h1_0e6, valid_losses_h0_5, valid_losses_h1_0, valid_losses_h2_0, scheduler_h1_0e6, scheduler_h0_5, scheduler_h1_0, scheduler_h2_0
 from main import loss_fn, y_true_h1_0e6, y_pred_h1_0e6, y_true_h0_5, y_pred_h0_5, y_true_h1_0, y_pred_h1_0, y_true_h2_0, y_pred_h2_0, optimizer_h0_5, optimizer_h1_0, optimizer_h1_0e6, optimizer_h2_0, total_training_time
 from config import trained_regimes, EPOCHS, BATCH_SIZE, W, TEST_PROPORTION, TRAIN_PROPORTION, VALID_PROPORTION, HIDDEN_LAYERS, INPUT_SIZE, device, trained_regimes, DECIMAL_PLACES_METRICS, SAVING_WEIGHTS, TIMESTAMP, ACT_FUNCTION, DATASET_SIZE
 from torchinfo import summary
@@ -98,7 +98,7 @@ try:
 except EmptyDataError:
     global_metrics_dataframe = pd.DataFrame()
 
-epoch_range = [50]
+epoch_range = [10, 20]
 
 print(f"Number of epochs: {EPOCHS}")
 timestamp = TIMESTAMP
@@ -106,8 +106,9 @@ print(f"The Timestamp inside generating_all_architectures: is: {timestamp}")
 
 str_regimes=["h_1_0e6", "h_0_5", "h_1_0", "h_2_0"]
 str_epochs = [f"{x}_epochs" for x in epoch_range]
-str_h_layers = ["0_hidden_layers"]
+str_h_layers = ["1_hidden_layers", "2_hidden_layers", "3_hidden_layers"]
 str_act_fn = ["gelu", "tanh", "relu"]
+str_widths = ["width_16", "width_32"]
 
 activation=None
 match int(ACT_FUNCTION):
@@ -128,10 +129,12 @@ for regim in str_regimes:
             os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}', hl), exist_ok=True)
             for af in str_act_fn:
                 os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}', af), exist_ok=True)
+                for w in str_widths:
+                    os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}', w), exist_ok=True)
                 
-                os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}', "curves"), exist_ok=True)
-                os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}', "evaluation_metrics"), exist_ok=True)
-                os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}', "model_weights"), exist_ok=True)
+                    os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}/{w}', "curves"), exist_ok=True)
+                    os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}/{w}', "evaluation_metrics"), exist_ok=True)
+                    os.makedirs(os.path.join(f'all_architectures/{timestamp}/{regim}/{epoch}/{hl}/{af}/{w}', "model_weights"), exist_ok=True)
 
 '''
 os.makedirs(os.path.join(f'NQS-Bench-101/all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs', "curves"), exist_ok=True)
@@ -439,17 +442,17 @@ graph2_h2_0.update_layout(
 
 
 if int(trained_regimes[0]):
-    save_path_loss_curve_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.png"
-    save_path_pred_true_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.png"
+    save_path_loss_curve_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.png"
+    save_path_pred_true_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.png"
 
-    save_path_loss_curve_html_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.html"
-    save_path_pred_true_html_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.html"
-    save_path_infidelity_regimes_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/infidelity_regimes.png"
+    save_path_loss_curve_html_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.html"
+    save_path_pred_true_html_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.html"
+    save_path_infidelity_regimes_h10e6 = f"all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/infidelity_regimes.png"
 
-    csv_file_path_h10e6 = f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/metrics.csv'
+    csv_file_path_h10e6 = f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/metrics.csv'
     
     avg_test_loss_h1_0e6, amplitudes_h1_0e6, target_test_h1_0e6, pred_test_h1_0e6 = test(test_dataloader_h1_0e6, model_h1_0e6, loss_fn)
-    avg_train_loss_h1_0e6, target_train_h1_0e6, pred_train_h1_0e6 = train(train_dataloader_h1_0e6, model_h1_0e6, loss_fn, optimizer_h1_0e6)
+    avg_train_loss_h1_0e6, target_train_h1_0e6, pred_train_h1_0e6 = train(train_dataloader_h1_0e6, model_h1_0e6, loss_fn, optimizer_h1_0e6, EPOCHS, scheduler_h1_0e6)
     avg_valid_loss_h1_0e6, target_valid_h1_0e6, pred_valid_h1_0e6 = valid(valid_dataloader_h1_0e6, model_h1_0e6, loss_fn)
 
     print(f"avg_train_loss_h1_0e6: {avg_train_loss_h1_0e6}")
@@ -463,7 +466,7 @@ if int(trained_regimes[0]):
     total_params_h10e6 = sum(p_h1_0e6.numel() for p_h1_0e6 in model_h1_0e6.parameters())
     train_params_h10e6 = sum(p_h1_0e6.numel() for p_h1_0e6 in model_h1_0e6.parameters() if p_h1_0e6.requires_grad)
     
-    with open(f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/pred_test_h1_0e6.txt', 'w') as file_h10e6:
+    with open(f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/pred_test_h1_0e6.txt', 'w') as file_h10e6:
         # Join the list elements into a single string with a newline character
         #print(f"pred_test_h1_0e6.tolist(): {pred_test_h1_0e6.tolist()}")
         print(f"len pred_test_h1_0e6: {len(pred_test_h1_0e6)}")
@@ -479,12 +482,12 @@ if int(trained_regimes[0]):
         # Write the data to the file
         file_h10e6.write(data_to_write_h10e6)
         
-    with open(f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/target_test_h1_0e6.txt', 'w') as file_h10e6:
+    with open(f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/target_test_h1_0e6.txt', 'w') as file_h10e6:
         # Join the list elements into a single string with a newline character
         data_to_write_h10e6 = '\n'.join([str(x_h1_0e6.tolist()) for x_h1_0e6 in target_test_h1_0e6])
         # Write the data to the file
         file_h10e6.write(data_to_write_h10e6)
-    with open(f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/input_amplitudes_h1_0e6.txt', 'w') as file_h10e6:
+    with open(f'all_architectures/{timestamp}/h_1_0e6/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/input_amplitudes_h1_0e6.txt', 'w') as file_h10e6:
         # Join the list elements into a single string with a newline character
         #print(f"amplitudes_h1_0e6 data type: {type(amplitudes_h1_0e6)}")
         str_confs_h10e6 = []
@@ -602,17 +605,17 @@ if int(trained_regimes[0]):
 
 if int(trained_regimes[1]):
     
-    save_path_loss_curve_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.png"
-    save_path_pred_true_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.png"
+    save_path_loss_curve_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.png"
+    save_path_pred_true_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.png"
 
-    save_path_loss_curve_html_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.html"
-    save_path_pred_true_html_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.html"
-    save_path_infidelity_regimes_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/infidelity_regimes.png"
+    save_path_loss_curve_html_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.html"
+    save_path_pred_true_html_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.html"
+    save_path_infidelity_regimes_h0_5 = f"all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/infidelity_regimes.png"
 
-    csv_file_path_h0_5 = f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/metrics.csv'
+    csv_file_path_h0_5 = f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/metrics.csv'
     
     avg_test_loss_h0_5, amplitudes_h0_5, target_test_h0_5, pred_test_h0_5 = test(test_dataloader_h0_5, model_h0_5, loss_fn)
-    avg_train_loss_h0_5, target_train_h0_5, pred_train_h0_5 = train(train_dataloader_h0_5, model_h0_5, loss_fn, optimizer_h0_5)
+    avg_train_loss_h0_5, target_train_h0_5, pred_train_h0_5 = train(train_dataloader_h0_5, model_h0_5, loss_fn, optimizer_h0_5, EPOCHS, scheduler_h0_5)
     avg_valid_loss_h0_5, target_valid_h0_5, pred_valid_h0_5 = valid(valid_dataloader_h0_5, model_h0_5, loss_fn)
 
     print(f"avg_train_loss_h0_5: {avg_train_loss_h0_5}")
@@ -626,7 +629,7 @@ if int(trained_regimes[1]):
     total_params_h0_5 = sum(p_h0_5.numel() for p_h0_5 in model_h0_5.parameters())
     train_params_h0_5 = sum(p_h0_5.numel() for p_h0_5 in model_h0_5.parameters() if p_h0_5.requires_grad)
     
-    with open(f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/pred_test_h0_5.txt', 'w') as file_h0_5:
+    with open(f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/pred_test_h0_5.txt', 'w') as file_h0_5:
         # Join the list elements into a single string with a newline character
         #print(f"pred_test_h0_5.tolist(): {pred_test_h0_5.tolist()}")
         print(f"len pred_test_h0_5: {len(pred_test_h0_5)}")
@@ -642,12 +645,12 @@ if int(trained_regimes[1]):
         # Write the data to the file
         file_h0_5.write(data_to_write_h0_5)
         
-    with open(f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/target_test_h0_5.txt', 'w') as file_h0_5:
+    with open(f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/target_test_h0_5.txt', 'w') as file_h0_5:
         # Join the list elements into a single string with a newline character
         data_to_write_h0_5 = '\n'.join([str(x_h0_5.tolist()) for x_h0_5 in target_test_h0_5])
         # Write the data to the file
         file_h0_5.write(data_to_write_h0_5)
-    with open(f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/input_amplitudes_h0_5.txt', 'w') as file_h0_5:
+    with open(f'all_architectures/{timestamp}/h_0_5/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/input_amplitudes_h0_5.txt', 'w') as file_h0_5:
         # Join the list elements into a single string with a newline character
         #print(f"amplitudes_h0_5 data type: {type(amplitudes_h0_5)}")
         str_confs_h0_5 = []
@@ -764,17 +767,17 @@ if int(trained_regimes[1]):
     
     
 if int(trained_regimes[2]):
-    save_path_loss_curve_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.png"
-    save_path_pred_true_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.png"
+    save_path_loss_curve_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.png"
+    save_path_pred_true_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.png"
 
-    save_path_loss_curve_html_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.html"
-    save_path_pred_true_html_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.html"
-    save_path_infidelity_regimes_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/infidelity_regimes.png"
+    save_path_loss_curve_html_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.html"
+    save_path_pred_true_html_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.html"
+    save_path_infidelity_regimes_h1_0 = f"all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/infidelity_regimes.png"
 
-    csv_file_path_h1_0 = f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/metrics.csv'
+    csv_file_path_h1_0 = f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/metrics.csv'
     
     avg_test_loss_h1_0, amplitudes_h1_0, target_test_h1_0, pred_test_h1_0 = test(test_dataloader_h1_0, model_h1_0, loss_fn)
-    avg_train_loss_h1_0, target_train_h1_0, pred_train_h1_0 = train(train_dataloader_h1_0, model_h1_0, loss_fn, optimizer_h1_0)
+    avg_train_loss_h1_0, target_train_h1_0, pred_train_h1_0 = train(train_dataloader_h1_0, model_h1_0, loss_fn, optimizer_h1_0, EPOCHS, scheduler_h1_0)
     avg_valid_loss_h1_0, target_valid_h1_0, pred_valid_h1_0 = valid(valid_dataloader_h1_0, model_h1_0, loss_fn)
 
     print(f"avg_train_loss_h1_0: {avg_train_loss_h1_0}")
@@ -788,7 +791,7 @@ if int(trained_regimes[2]):
     total_params_h1_0 = sum(p_h1_0.numel() for p_h1_0 in model_h1_0.parameters())
     train_params_h1_0 = sum(p_h1_0.numel() for p_h1_0 in model_h1_0.parameters() if p_h1_0.requires_grad)
     
-    with open(f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/pred_test_h1_0.txt', 'w') as file_h1_0:
+    with open(f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/pred_test_h1_0.txt', 'w') as file_h1_0:
         # Join the list elements into a single string with a newline character
         #print(f"pred_test_h1_0.tolist(): {pred_test_h1_0.tolist()}")
         print(f"len pred_test_h1_0: {len(pred_test_h1_0)}")
@@ -804,12 +807,12 @@ if int(trained_regimes[2]):
         # Write the data to the file
         file_h1_0.write(data_to_write_h1_0)
         
-    with open(f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/target_test_h1_0.txt', 'w') as file_h1_0:
+    with open(f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/target_test_h1_0.txt', 'w') as file_h1_0:
         # Join the list elements into a single string with a newline character
         data_to_write_h1_0 = '\n'.join([str(x_h1_0.tolist()) for x_h1_0 in target_test_h1_0])
         # Write the data to the file
         file_h1_0.write(data_to_write_h1_0)
-    with open(f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/input_amplitudes_h1_0.txt', 'w') as file_h1_0:
+    with open(f'all_architectures/{timestamp}/h_1_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/input_amplitudes_h1_0.txt', 'w') as file_h1_0:
         # Join the list elements into a single string with a newline character
         #print(f"amplitudes_h1_0 data type: {type(amplitudes_h1_0)}")
         str_confs_h1_0 = []
@@ -924,17 +927,17 @@ if int(trained_regimes[2]):
     df_metrics_h1_0.to_csv(csv_file_path_h1_0, index=False)
     
 if int(trained_regimes[3]):
-    save_path_loss_curve_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.png"
-    save_path_pred_true_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.png"
+    save_path_loss_curve_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.png"
+    save_path_pred_true_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.png"
 
-    save_path_loss_curve_html_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/loss_curve.html"
-    save_path_pred_true_html_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/pred_true_curve.html"
-    save_path_infidelity_regimes_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/curves/infidelity_regimes.png"
+    save_path_loss_curve_html_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/loss_curve.html"
+    save_path_pred_true_html_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/pred_true_curve.html"
+    save_path_infidelity_regimes_h2_0 = f"all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/curves/infidelity_regimes.png"
 
-    csv_file_path_h2_0 = f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/metrics.csv'
+    csv_file_path_h2_0 = f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/metrics.csv'
     
     avg_test_loss_h2_0, amplitudes_h2_0, target_test_h2_0, pred_test_h2_0 = test(test_dataloader_h2_0, model_h2_0, loss_fn)
-    avg_train_loss_h2_0, target_train_h2_0, pred_train_h2_0 = train(train_dataloader_h2_0, model_h2_0, loss_fn, optimizer_h2_0)
+    avg_train_loss_h2_0, target_train_h2_0, pred_train_h2_0 = train(train_dataloader_h2_0, model_h2_0, loss_fn, optimizer_h2_0, EPOCHS, scheduler_h2_0)
     avg_valid_loss_h2_0, target_valid_h2_0, pred_valid_h2_0 = valid(valid_dataloader_h2_0, model_h2_0, loss_fn)
 
     print(f"avg_train_loss_h2_0: {avg_train_loss_h2_0}")
@@ -948,7 +951,7 @@ if int(trained_regimes[3]):
     total_params_h2_0 = sum(p_h2_0.numel() for p_h2_0 in model_h2_0.parameters())
     train_params_h2_0 = sum(p_h2_0.numel() for p_h2_0 in model_h2_0.parameters() if p_h2_0.requires_grad)
     
-    with open(f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/pred_test_h2_0.txt', 'w') as file_h2_0:
+    with open(f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/pred_test_h2_0.txt', 'w') as file_h2_0:
         # Join the list elements into a single string with a newline character
         #print(f"pred_test_h2_0.tolist(): {pred_test_h2_0.tolist()}")
         print(f"len pred_test_h2_0: {len(pred_test_h2_0)}")
@@ -964,12 +967,12 @@ if int(trained_regimes[3]):
         # Write the data to the file
         file_h2_0.write(data_to_write_h2_0)
         
-    with open(f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/target_test_h2_0.txt', 'w') as file_h2_0:
+    with open(f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/target_test_h2_0.txt', 'w') as file_h2_0:
         # Join the list elements into a single string with a newline character
         data_to_write_h2_0 = '\n'.join([str(x_h2_0.tolist()) for x_h2_0 in target_test_h2_0])
         # Write the data to the file
         file_h2_0.write(data_to_write_h2_0)
-    with open(f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/evaluation_metrics/input_amplitudes_h2_0.txt', 'w') as file_h2_0:
+    with open(f'all_architectures/{timestamp}/h_2_0/{EPOCHS}_epochs/{HIDDEN_LAYERS}_hidden_layers/{activation}/width_{W}/evaluation_metrics/input_amplitudes_h2_0.txt', 'w') as file_h2_0:
         # Join the list elements into a single string with a newline character
         #print(f"amplitudes_h2_0 data type: {type(amplitudes_h2_0)}")
         str_confs_h2_0 = []
