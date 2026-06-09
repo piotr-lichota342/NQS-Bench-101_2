@@ -1,0 +1,25 @@
+[/bin/bash] #### Starting Python test
+[/bin/bash] ## This is s4072006 on node016 and this job has the ID 3082299
+[/bin/bash] ## current working directory: /home/s4072006/Desktop/nqs-bench-101/NQS-Bench-101
+[/bin/bash] ## Run script
+cpu
+Train size for h=0.5: 2867
+Test size h=0.5: 819
+Valid size h=0.5: 409
+Dataset length h=0.5: 4096
+Using cpu device
+NeuralNetwork(
+  (linear_gelu_stack): Sequential(
+    (0): Linear(in_features=12, out_features=4096, bias=True)
+    (1): LayerNorm((4096,), eps=1e-05, elementwise_affine=True, bias=True)
+    (2): GELU(approximate='none')
+    (3): Linear(in_features=4096, out_features=4096, bias=True)
+    (4): LayerNorm((4096,), eps=1e-05, elementwise_affine=True, bias=True)
+    (5): GELU(approximate='none')
+    (6): Linear(in_features=4096, out_features=4096, bias=True)
+    (7): LayerNorm((4096,), eps=1e-05, elementwise_affine=True, bias=True)
+    (8): GELU(approximate='none')
+    (9): Linear(in_features=4096, out_features=1, bias=True)
+  )
+)
+  0%|          | 0/100 [00:00<?, ?it/s]  1%|          | 1/100 [00:31<52:17, 31.69s/it]  2%|▏         | 2/100 [01:00<49:01, 30.01s/it]  3%|▎         | 3/100 [01:29<47:53, 29.63s/it]  4%|▍         | 4/100 [01:58<46:48, 29.26s/it]  5%|▌         | 5/100 [02:27<46:04, 29.10s/it]  6%|▌         | 6/100 [02:55<45:25, 28.99s/it]  7%|▋         | 7/100 [03:24<44:54, 28.97s/it]  8%|▊         | 8/100 [03:53<44:19, 28.91s/it]  9%|▉         | 9/100 [04:22<43:45, 28.85s/it]slurmstepd-node016: error: *** JOB 3082299 ON node016 CANCELLED AT 2026-06-03T21:18:10 DUE TO TIME LIMIT ***

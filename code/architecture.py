@@ -8,7 +8,9 @@ from torch.utils.data import random_split
 from torch.nn import Parameter
 from torchinfo import summary
 
-from config import N_spins, W, device, HIDDEN_LAYERS, INPUT_SIZE, ACT_FUNCTION
+from config import N_spins, W, device, HIDDEN_LAYERS, INPUT_SIZE, ACT_FUNCTION, CUSTOM_ARCH, WIDTH_SEQUENCE
+
+width_sequence = [16, 32, 64, 128, 256, 512, 2048, 4096, 8192]
 
 activation_f = None
 
@@ -24,26 +26,43 @@ class NeuralNetwork(nn.Module):
     def __init__(self):
         super().__init__()
         #self.flatten = nn.Flatten()
-        layers = []
-        layers.append(nn.Linear(N_spins, W))
-        layers.append(nn.LayerNorm(W))
-        layers.append(activation_f)
-        
-        '''layers.append(nn.Linear(W, 512))
-        layers.append(nn.LayerNorm(512))
-        layers.append(activation_f)'''
-        
-        
-        for hl in range(HIDDEN_LAYERS-1):
-            layers.append(nn.Linear(W, W))
+        if not CUSTOM_ARCH:
+            layers = []
+            layers.append(nn.Linear(N_spins, W))
             layers.append(nn.LayerNorm(W))
             layers.append(activation_f)
             
-        layers.append(nn.Linear(W, 1))
-        
-        self.linear_gelu_stack = nn.Sequential(
-            *layers
-        )
+            '''layers.append(nn.Linear(W, 512))
+            layers.append(nn.LayerNorm(512))
+            layers.append(activation_f)'''
+            
+            
+            for hl in range(HIDDEN_LAYERS):
+                layers.append(nn.Linear(W, W))
+                layers.append(nn.LayerNorm(W))
+                layers.append(activation_f)
+                
+            layers.append(nn.Linear(W, 1))
+            
+            self.linear_gelu_stack = nn.Sequential(
+                *layers
+            )
+        else:
+            layers = []
+            layers.append(nn.Linear(N_spins, width_sequence[0]))
+            layers.append(nn.LayerNorm(width_sequence[0]))
+            layers.append(activation_f)
+            
+            for hl in range(0,len(width_sequence)-1):
+                layers.append(nn.Linear(width_sequence[hl], width_sequence[hl+1]))
+                layers.append(nn.LayerNorm(width_sequence[hl+1]))
+                layers.append(activation_f)
+                
+            layers.append(nn.Linear(width_sequence[-1], 1))
+            
+            self.linear_gelu_stack = nn.Sequential(
+                *layers
+            )
         
 
     def forward(self, x):

@@ -1,0 +1,18 @@
+[/bin/bash] #### Starting Python test
+[/bin/bash] ## This is s4072006 on node016 and this job has the ID 3082326
+[/bin/bash] ## current working directory: /home/s4072006/Desktop/nqs-bench-101/NQS-Bench-101
+[/bin/bash] ## Run script
+cpu
+Python MP test started on node016
+Running 100 simulations of size 10000000
+Traceback (most recent call last):
+  File "/zfsstore/user/s4072006/Desktop/nqs-bench-101/NQS-Bench-101/code/multi_processing.py", line 36, in <module>
+    main()
+    ~~~~^^
+  File "/zfsstore/user/s4072006/Desktop/nqs-bench-101/NQS-Bench-101/code/multi_processing.py", line 22, in main
+    n_cores = int(os.environ['SLURM_CPUS_PER_NODE'])
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 709, in __getitem__
+KeyError: 'SLURM_CPUS_PER_NODE'
+[/bin/bash] ## Script finished
+[/bin/bash] #### Finished Python test. Have a nice day

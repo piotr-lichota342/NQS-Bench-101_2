@@ -1,0 +1,27 @@
+[/bin/bash] #### Starting Python test
+[/bin/bash] ## This is s4072006 on node016 and this job has the ID 3082295
+[/bin/bash] ## current working directory: /home/s4072006/Desktop/nqs-bench-101/NQS-Bench-101
+[/bin/bash] ## Run script
+/zfsstore/user/s4072006/Desktop/nqs-bench-101/NQS-Bench-101/code/all_architectures_control.py:71: SyntaxWarning: "\c" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\c"? A raw string is also an option.
+  #os.system('python NQS-Bench-101\code\generating_all_architectures.py')
+cpu
+Train size for h=0.5: 2867
+Test size h=0.5: 819
+Valid size h=0.5: 409
+Dataset length h=0.5: 4096
+Using cpu device
+NeuralNetwork(
+  (linear_gelu_stack): Sequential(
+    (0): Linear(in_features=12, out_features=4096, bias=True)
+    (1): LayerNorm((4096,), eps=1e-05, elementwise_affine=True, bias=True)
+    (2): GELU(approximate='none')
+    (3): Linear(in_features=4096, out_features=4096, bias=True)
+    (4): LayerNorm((4096,), eps=1e-05, elementwise_affine=True, bias=True)
+    (5): GELU(approximate='none')
+    (6): Linear(in_features=4096, out_features=4096, bias=True)
+    (7): LayerNorm((4096,), eps=1e-05, elementwise_affine=True, bias=True)
+    (8): GELU(approximate='none')
+    (9): Linear(in_features=4096, out_features=1, bias=True)
+  )
+)
+  0%|          | 0/500 [00:00<?, ?it/s]  0%|          | 1/500 [02:28<20:32:40, 148.22s/it]slurmstepd-node016: error: *** JOB 3082295 ON node016 CANCELLED AT 2026-06-03T21:10:40 DUE TO TIME LIMIT ***
