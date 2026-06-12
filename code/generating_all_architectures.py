@@ -6,9 +6,9 @@ from dataset_loading import train_dataloader_h0_5, train_dataloader_h1_0, train_
 from dataset_loading import test_dataloader_h0_5, test_dataloader_h1_0, test_dataloader_h2_0, test_dataloader_h1_0e6
 from dataset_loading import valid_dataloader_h0_5, valid_dataloader_h1_0, valid_dataloader_h2_0, valid_dataloader_h1_0e6
 from math import e
-from main import valid_losses_h1_0e6, valid_losses_h0_5, valid_losses_h1_0, valid_losses_h2_0, scheduler_h1_0e6, scheduler_h0_5, scheduler_h1_0, scheduler_h2_0
+from main import valid_losses_h1_0e6, valid_losses_h0_5, valid_losses_h1_0, valid_losses_h2_0
 from main import loss_fn, y_true_h1_0e6, y_pred_h1_0e6, y_true_h0_5, y_pred_h0_5, y_true_h1_0, y_pred_h1_0, y_true_h2_0, y_pred_h2_0, optimizer_h0_5, optimizer_h1_0, optimizer_h1_0e6, optimizer_h2_0, total_training_time
-from config import CUSTOM_ARCH, trained_regimes, EPOCHS, BATCH_SIZE, W, TEST_PROPORTION, TRAIN_PROPORTION, VALID_PROPORTION, HIDDEN_LAYERS, INPUT_SIZE, device, trained_regimes, DECIMAL_PLACES_METRICS, SAVING_WEIGHTS, TIMESTAMP, ACT_FUNCTION, DATASET_SIZE
+from config import CUSTOM_ARCH, EXPONENTIAL_LR, trained_regimes, EPOCHS, BATCH_SIZE, W, TEST_PROPORTION, TRAIN_PROPORTION, VALID_PROPORTION, HIDDEN_LAYERS, INPUT_SIZE, device, trained_regimes, DECIMAL_PLACES_METRICS, SAVING_WEIGHTS, TIMESTAMP, ACT_FUNCTION, DATASET_SIZE, WIDTH_SEQUENCE
 from torchinfo import summary
 from test import test
 from valid import valid
@@ -106,9 +106,16 @@ print(f"The Timestamp inside generating_all_architectures: is: {timestamp}")
 
 str_regimes=["h_1_0e6", "h_0_5", "h_1_0", "h_2_0"]
 str_epochs = [f"{x}_epochs" for x in epoch_range]
-str_h_layers = ["1_hidden_layers", "2_hidden_layers", "3_hidden_layers"]
+if not CUSTOM_ARCH:
+    str_h_layers = ["1_hidden_layers", "2_hidden_layers", "3_hidden_layers"]
+    str_widths = ["width_16", "width_32", "width_64", "width_128", "width_256", "width_512", "width_2048", "width_4096", "width_8192"]
+else:
+    str_h_layers = ["custom_hidden_layers"]
+    str_widths = [f"width_{W}"]
+    #print(f"This is the form of with: width_{W}")
+
 str_act_fn = ["gelu", "tanh", "relu"]
-str_widths = ["width_1"]
+# str_widths = ["width_1"]
 # ["width_16", "width_32", "width_64", "width_128", "width_256", "width_512", "width_2048", "width_4096", "width_8192"]
 
 
@@ -214,6 +221,7 @@ metrics_data = {
     'input_size': INPUT_SIZE,
     'batch_size': BATCH_SIZE,
     'network_width': W,
+    'exponential_lr': EXPONENTIAL_LR,
     'hidden_layers': HIDDEN_LAYERS,
     'activation_fn': activation,
     'train_proportion': TRAIN_PROPORTION,

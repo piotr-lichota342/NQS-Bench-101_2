@@ -7,15 +7,18 @@ from tqdm import tqdm
 import multiprocessing as mp
 import socket
 from time import time
+from config import CUSTOM_ARCH, WIDTH_SEQUENCE
 
 epoch_range = [500,1000]
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-widths_range = [1]
+widths_range = [512]
 
-regimes_combinations = ["0111"]
+regimes_combinations = ["1111"]
 hidden_layers_range = range(1,4)
 act_functions_range = range(0,3)
+
+width_sequences = ["16,32,64,128,256,512,2048,4096,8192", "8,16,32,64,128,256,512,2048", "4,8,16,32,64,256,512,4096"]
 
 
 
@@ -35,26 +38,47 @@ for regim_comb in regimes_combinations:
     env["trained_regimes"] = regim_comb
     env["TIMESTAMP"] = timestamp
     
+    
     for n_epoch in max([epoch_range]):
         print(f"Number of epochs: {n_epoch}")
         env["EPOCHS"] = str(n_epoch)
         
-        for h_layer in hidden_layers_range:
-            print(f"Number of hidden layers {h_layer}")
-            env["HIDDEN_LAYERS"] = str(h_layer)
-            
-            for act_fn in act_functions_range:
-                print(f"Activation function: {act_fn}")
-                env["ACT_FUNCTION"] = str(act_fn)
+        if not CUSTOM_ARCH:
+            for h_layer in hidden_layers_range:
+                print(f"Number of hidden layers {h_layer}")
+                env["HIDDEN_LAYERS"] = str(h_layer)
+                
+                for act_fn in act_functions_range:
+                    print(f"Activation function: {act_fn}")
+                    env["ACT_FUNCTION"] = str(act_fn)
 
-                for width in widths_range:
-                    print(f"Current width (W): {width}")
-                    env["W"] = str(width)
+                    for width in widths_range:
+                        print(f"Current width (W): {width}")
+                        env["W"] = str(width)
+                    
+                        subprocess.run(
+                            ['python', 'code/generating_all_architectures.py'],
+                            env=env
+                        )
+        else:
+            for ws in width_sequences:
+                env["HIDDEN_LAYERS"] = "custom"
+                env["WIDTH_SEQUENCE"] = ws
+                print(f"This is a custom architecture with hidden layer sequence: {WIDTH_SEQUENCE}")
+                
+                for act_fn in act_functions_range:
+                    print(f"Activation function: {act_fn}")
+                    env["ACT_FUNCTION"] = str(act_fn)
+
+        
+                    print(f"This is a custom architecture with width sequence: {WIDTH_SEQUENCE}")
+                    env["W"] = ws.replace(",", "_")
                 
                     subprocess.run(
                         ['python', 'code/generating_all_architectures.py'],
                         env=env
                     )
+
 
 '''
 for n_epoch in epoch_range:

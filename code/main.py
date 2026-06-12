@@ -182,16 +182,16 @@ print(model_h0_5)
 
 loss_fn = nn.MSELoss() # nn.MSELoss
 
-optimizer_h0_5, scheduler_h0_5 = get_optimizer_and_scheduler(model_h0_5)
-optimizer_h1_0, scheduler_h1_0 = get_optimizer_and_scheduler(model_h1_0)
-optimizer_h2_0, scheduler_h2_0 = get_optimizer_and_scheduler(model_h2_0)
-optimizer_h1_0e6, scheduler_h1_0e6 = get_optimizer_and_scheduler(model_h1_0e6)
-
-
-'''optimizer_h0_5 = torch.optim.Adam(model_h0_5.parameters(), lr=1e-3, weight_decay=1e-4) 
-optimizer_h1_0 = torch.optim.Adam(model_h1_0.parameters(), lr=1e-3) 
-optimizer_h2_0 = torch.optim.AdamW(model_h2_0.parameters(), lr=3.5e-5, weight_decay=1e-1) 
-optimizer_h1_0e6 = torch.optim.AdamW(model_h1_0e6.parameters(), lr=1e-3) '''
+if EXPONENTIAL_LR:
+    optimizer_h0_5, scheduler_h0_5 = get_optimizer_and_scheduler(model_h0_5)
+    optimizer_h1_0, scheduler_h1_0 = get_optimizer_and_scheduler(model_h1_0)
+    optimizer_h2_0, scheduler_h2_0 = get_optimizer_and_scheduler(model_h2_0)
+    optimizer_h1_0e6, scheduler_h1_0e6 = get_optimizer_and_scheduler(model_h1_0e6)
+else:
+    optimizer_h0_5 = torch.optim.Adam(model_h0_5.parameters(), lr=1e-3, weight_decay=1e-4) 
+    optimizer_h1_0 = torch.optim.Adam(model_h1_0.parameters(), lr=1e-3) 
+    optimizer_h2_0 = torch.optim.AdamW(model_h2_0.parameters(), lr=3.5e-5, weight_decay=1e-1) 
+    optimizer_h1_0e6 = torch.optim.AdamW(model_h1_0e6.parameters(), lr=1e-3) 
 
 #print(optimizer_h0_5.get_config())
 

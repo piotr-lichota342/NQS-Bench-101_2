@@ -7,10 +7,11 @@ import pandas as pd
 from torch.utils.data import random_split
 from torch.nn import Parameter
 from torchinfo import summary
+from config import WIDTH_SEQUENCE
 
 from config import N_spins, W, device, HIDDEN_LAYERS, INPUT_SIZE, ACT_FUNCTION, CUSTOM_ARCH, WIDTH_SEQUENCE
 
-width_sequence = [16, 32, 64, 128, 256, 512, 2048, 4096, 8192]
+
 
 activation_f = None
 
@@ -49,6 +50,8 @@ class NeuralNetwork(nn.Module):
             )
         else:
             layers = []
+            width_sequence = WIDTH_SEQUENCE.split(",")
+            width_sequence = [int(w) for w in width_sequence]
             layers.append(nn.Linear(N_spins, width_sequence[0]))
             layers.append(nn.LayerNorm(width_sequence[0]))
             layers.append(activation_f)
