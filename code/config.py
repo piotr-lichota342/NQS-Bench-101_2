@@ -16,8 +16,8 @@ TEST_PROPORTION = 0.2
 VALID_PROPORTION = 0.1
 DATASET_SIZE = 4096
 TIMESTAMP = str(os.environ.get("TIMESTAMP", None))
-EXPONENTIAL_LR = False
-CUSTOM_ARCH = True
+EXPONENTIAL_LR = True
+CUSTOM_ARCH = False
 WIDTH_SEQUENCE = str(os.environ.get("WIDTH_SEQUENCE", None))
 
 trained_regimes = os.environ.get("trained_regimes", None)

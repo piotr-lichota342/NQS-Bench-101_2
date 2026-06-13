@@ -12,9 +12,9 @@ from config import CUSTOM_ARCH, WIDTH_SEQUENCE
 epoch_range = [500,1000]
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-widths_range = [512]
+widths_range = [16, 32, 64, 128, 256, 512, 2048, 4096, 8192]
 
-regimes_combinations = ["1111"]
+regimes_combinations = ["0001"]
 hidden_layers_range = range(1,4)
 act_functions_range = range(0,3)
 
